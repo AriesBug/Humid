@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Humidity Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <h1>🌡️ Humidity Detector</h1>
+
+    <div class="card">
+        <p>Humidity</p>
+        <h2 id="humidity">--%</h2>
+    </div>
+
+    <div class="card">
+        <p>Temperature</p>
+        <h2 id="temp">--°C</h2>
+    </div>
+
+    <div class="status">
+        Status: <span id="status">Loading...</span>
+    </div>
+</div>
+
+<script>
+function getStatus(humidity) {
+    if (humidity === null) return "No Data";
+    if (humidity > 70) return "💧 High Humidity";
+    if (humidity > 40) return "🌤️ Normal";
+    return "🔥 Dry";
+}
+
+function fetchData() {
+    fetch('/data')
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('humidity').innerText =
+                data.humidity !== null ? data.humidity + "%" : "--";
+
+            document.getElementById('temp').innerText =
+                data.temp !== null ? data.temp + "°C" : "--";
+
+            document.getElementById('status').innerText =
+                getStatus(data.humidity);
+        });
+}
+
+setInterval(fetchData, 2000);
+</script>
+
+</body>
+</html>
